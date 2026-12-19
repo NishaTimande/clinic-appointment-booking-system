@@ -3,10 +3,12 @@
 React + Vite frontend.
 
 ## Run locally
+```bash
 cd frontend
 npm install
 npm run dev
 Open http://localhost:5173
+```
 
 ## Folder structure
 - src/pages/doctor/  Doctor Schedule and Availability
