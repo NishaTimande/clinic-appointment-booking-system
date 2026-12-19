@@ -1,2 +1,19 @@
-# clinic-appointment-booking-system
-Full-stack MERN &amp; DevOps Clinic Appointment Booking System with role-based access (Patient, Doctor, Admin), conflict-free slot booking, email notifications, Docker Compose, Nginx reverse proxy, and GitHub Actions CI/CD.
+# Clinic Appointment Booking System - Frontend
+
+React + Vite frontend.
+
+## Run locally
+cd frontend
+npm install
+npm run dev
+Open http://localhost:5173
+
+## Folder structure
+- src/pages/doctor/  Doctor Schedule and Availability
+- src/pages/admin/   Admin Dashboard
+- src/pages/auth/    Login (to be added)
+- src/pages/patient/ Patient pages (to be added)
+
+## Notes
+- The current Login screen is temporary and will be replaced by the real Login page.
+- Data is stored in localStorage for now. The backend will replace it.
