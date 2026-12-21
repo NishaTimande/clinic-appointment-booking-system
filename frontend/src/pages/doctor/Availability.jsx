@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { findDoctor } from '../../store'
 import { useUser } from '../../contexts/UserContext'
 import { doctors } from '../../data/mockData'
 import Sidebar from '../../components/Sidebar'
@@ -23,7 +24,7 @@ function Availability() {
   const navigate = useNavigate()
   const { user } = useUser()
   const [isEditingProfile, setIsEditingProfile] = useState(false)
-  const [profile, setProfile] = useState(doctors[0])
+  const [profile, setProfile] = useState(() => findDoctor(user?.id) || doctors[0])
   const [availability, setAvailability] = useState(() => {
     const saved = localStorage.getItem('clinicAvailability')
     const version = localStorage.getItem('clinicDataVersion')
@@ -42,7 +43,7 @@ function Availability() {
 
   useEffect(() => {
     if (!user || user.role !== 'doctor') {
-      navigate('/')
+      navigate('/login')
     }
   }, [user, navigate])
 

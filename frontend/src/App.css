@@ -1,16 +1,17 @@
-* {
+/* zero specificity so site.css and component styles are never overridden */
+:where(.mc-app, .mc-app *) {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
     font-family: system-ui, sans-serif;
 }
 
-body {
+.mc-app {
     background: #f1f5f9;
     color: #0f172a;
 }
 
-.navbar {
+.mc-app .navbar {
     background: #fff;
     padding: 1rem 2rem;
     display: flex;
@@ -19,20 +20,20 @@ body {
     border-bottom: 1px solid #e2e8f0;
 }
 
-.logo {
+.mc-app .logo {
     font-size: 1.3rem;
     font-weight: 700;
     color: #2563eb;
     text-decoration: none;
 }
 
-.nav-links {
+.mc-app .nav-links {
     display: flex;
     gap: 1rem;
     align-items: center;
 }
 
-.nav-links a {
+.mc-app .nav-links a {
     text-decoration: none;
     color: #475569;
     font-weight: 600;
@@ -40,12 +41,12 @@ body {
     border-radius: 6px;
 }
 
-.nav-links a.active {
+.mc-app .nav-links a.active {
     background: #eff6ff;
     color: #2563eb;
 }
 
-.badge-user {
+.mc-app .badge-user {
     background: #dbeafe;
     color: #1d4ed8;
     padding: 0.3rem 0.7rem;
@@ -54,13 +55,13 @@ body {
     font-weight: 600;
 }
 
-.container {
+.mc-app .container {
     max-width: 1000px;
     margin: 2rem auto;
     padding: 0 1rem;
 }
 
-.card {
+.mc-app .card {
     background: #fff;
     padding: 1.5rem;
     border-radius: 10px;
@@ -68,24 +69,23 @@ body {
     margin-bottom: 1rem;
 }
 
-.auth-card {
+.mc-app .auth-card {
     max-width: 420px;
     margin: 2rem auto;
 }
 
-.form-group {
+.mc-app .form-group {
     margin-bottom: 1rem;
 }
 
-label {
+.mc-app label {
     display: block;
     font-size: 0.9rem;
     font-weight: 600;
     margin-bottom: 0.3rem;
 }
 
-input,
-select {
+.mc-app input, .mc-app select {
     width: 100%;
     padding: 0.6rem;
     border: 1px solid #cbd5e1;
@@ -93,7 +93,7 @@ select {
     font-size: 0.95rem;
 }
 
-.btn {
+.mc-app .btn {
     background: #2563eb;
     color: #fff;
     border: none;
@@ -103,38 +103,38 @@ select {
     cursor: pointer;
 }
 
-.btn:hover {
+.mc-app .btn:hover {
     background: #1d4ed8;
 }
 
-.btn-full {
+.mc-app .btn-full {
     width: 100%;
 }
 
-.btn-outline {
+.mc-app .btn-outline {
     background: #fff;
     color: #334155;
     border: 1px solid #cbd5e1;
 }
 
-.btn-danger {
+.mc-app .btn-danger {
     background: #fee2e2;
     color: #dc2626;
 }
 
-.filters {
+.mc-app .filters {
     display: flex;
     gap: 1rem;
     margin-bottom: 1.5rem;
 }
 
-.grid {
+.mc-app .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
     gap: 1rem;
 }
 
-.tag {
+.mc-app .tag {
     background: #e0e7ff;
     color: #3730a3;
     padding: 0.2rem 0.6rem;
@@ -145,20 +145,20 @@ select {
     margin-bottom: 0.5rem;
 }
 
-.muted {
+.mc-app .muted {
     color: #64748b;
     font-size: 0.9rem;
     margin: 0.4rem 0;
 }
 
-.slots {
+.mc-app .slots {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
     margin: 0.8rem 0;
 }
 
-button.slot {
+.mc-app button.slot {
     padding: 0.4rem 0.7rem;
     border: 1px solid #0284c7 !important;
     border-radius: 5px;
@@ -167,20 +167,19 @@ button.slot {
     cursor: pointer;
 }
 
-button.slot.active,
-button.slot.selected {
+.mc-app button.slot.active, .mc-app button.slot.selected {
     background-color: #2563eb !important;
     color: #ffffff !important;
 }
 
 
-.slot.selected {
+.mc-app .slot.selected {
     background: #2563eb;
     color: #fff;
     border-color: #2563eb;
 }
 
-.appt-row {
+.mc-app .appt-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -188,29 +187,29 @@ button.slot.selected {
     gap: 1rem;
 }
 
-.status {
+.mc-app .status {
     padding: 0.2rem 0.6rem;
     border-radius: 12px;
     font-size: 0.8rem;
     font-weight: 600;
 }
 
-.status.Upcoming {
+.mc-app .status.Upcoming {
     background: #dcfce7;
     color: #16a34a;
 }
 
-.status.Cancelled {
+.mc-app .status.Cancelled {
     background: #fee2e2;
     color: #dc2626;
 }
 
-.status.Past {
+.mc-app .status.Past {
     background: #f1f5f9;
     color: #64748b;
 }
 
-.modal-bg {
+.mc-app .modal-bg {
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.5);
@@ -219,7 +218,7 @@ button.slot.selected {
     align-items: center;
 }
 
-.modal {
+.mc-app .modal {
     background: #fff;
     padding: 1.5rem;
     border-radius: 10px;

@@ -23,7 +23,8 @@ function Sidebar() {
   ]
 
   const adminLinks = [
-    { path: '/admin/dashboard', label: 'Admin Dashboard', icon: LayoutDashboard },
+    { path: '/admin/dashboard', label: 'Admin Panel', icon: User },
+    { path: '/admin/overview', label: 'Classic Overview', icon: LayoutDashboard },
   ]
 
   const links = user?.role === 'doctor' ? doctorLinks : adminLinks
@@ -72,7 +73,7 @@ function Sidebar() {
           fixed top-0 left-0 h-full w-64 bg-white shadow-xl z-40
           transform transition-transform duration-300 ease-in-out
           ${isOpen ? 'translate-x-0' : '-translate-x-full'}
-          lg:translate-x-0 lg:static lg:shadow-none
+          lg:translate-x-0 lg:static lg:h-auto lg:min-h-screen lg:shadow-none
           lg:top-0
         `}
       >

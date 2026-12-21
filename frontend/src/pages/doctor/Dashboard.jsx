@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { findDoctor } from '../../store'
 import { useUser } from '../../contexts/UserContext'
 import { doctors, appointments } from '../../data/mockData'
 import Sidebar from '../../components/Sidebar'
@@ -32,7 +33,7 @@ function DoctorDashboard() {
 
   useEffect(() => {
     if (!user || user.role !== 'doctor') {
-      navigate('/')
+      navigate('/login')
     }
   }, [user, navigate])
 
@@ -43,7 +44,7 @@ function DoctorDashboard() {
 
   if (!user || user.role !== 'doctor') return null
 
-  const currentDoctor = doctors[0]
+  const currentDoctor = findDoctor(user?.id) || doctors[0]
 
   const dayAppointments = useMemo(() => {
     return appointmentsList

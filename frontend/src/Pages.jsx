@@ -1,63 +1,42 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { getApprovedDoctors, registerUser, loginUser } from './store';
 
-const DOCTORS = [
-    { id: 1, name: "Dr. Ananya Verma", specialization: "Cardiologist", experienceYears: 12, fee: 800, bio: "Heart specialist with expertise in preventive cardiology." },
-    { id: 2, name: "Dr. Niya verma", specialization: "Dermatologist", experienceYears: 8, fee: 600, bio: "Specialist in clinical dermatology and skin care." },
-    { id: 3, name: "Dr. Neha Kapoor", specialization: "Pediatrician", experienceYears: 10, fee: 500, bio: "Child specialist focusing on newborn and child health." },
-    { id: 4, name: "Dr. Rajesh Nair", specialization: "Orthopedic", experienceYears: 15, fee: 900, bio: "Expert in joint replacement and sports injuries." }
-];
+const SPECS = ['Cardiologist', 'Dermatologist', 'Pediatrician', 'Orthopedic Surgeon', 'General Physician', 'Gynecologist', 'ENT Specialist'];
+
 
 const SLOTS = ["10:00 AM", "11:30 AM", "02:00 PM", "04:30 PM", "06:00 PM"];
 
 export function AuthPage({ mode, onLogin }) {
-    const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', role: 'Patient' });
+    const [form, setForm] = useState({ name: '', email: '', phone: '', password: '' });
+    const [error, setError] = useState('');
     const navigate = useNavigate();
     const isRegister = mode === 'register';
+    const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        const userName = isRegister ? form.name : form.email.split('@')[0];
-        onLogin({ name: userName, email: form.email, phone: form.phone, role: form.role });
-        navigate('/doctors');
+        const res = isRegister ? registerUser(form) : loginUser(form.email, form.password);
+        if (res.error) return setError(res.error);
+        onLogin(res.user);
+        navigate(res.user.role === 'doctor' ? '/doctor/dashboard' : '/doctors');
     };
 
     return (
         <div className="card auth-card">
-            <h2 style={{ marginBottom: '1rem' }}>{isRegister ? 'Register' : 'Login'}</h2>
+            <h2 style={{ marginBottom: '1rem' }}>{isRegister ? 'Sign up as a patient' : 'Login'}</h2>
+            {error && <p role="alert" style={{ color: '#b91c1c', marginBottom: '1rem' }}>{error}</p>}
             <form onSubmit={handleSubmit}>
-                {isRegister && (
-                    <div className="form-group">
-                        <label>Name</label>
-                        <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Rahul Sharma" />
-                    </div>
-                )}
-                <div className="form-group">
-                    <label>Email</label>
-                    <input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="rahul@example.com" />
-                </div>
-                {isRegister && (
-                    <div className="form-group">
-                        <label>Phone</label>
-                        <input type="tel" required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="9876543210" />
-                    </div>
-                )}
-                <div className="form-group">
-                    <label>Password</label>
-                    <input type="password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="••••••••" />
-                </div>
-                <div className="form-group">
-                    <label>Role</label>
-                    <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-                        <option value="Patient">Patient</option>
-                        <option value="Doctor">Doctor</option>
-                    </select>
-                </div>
-                <button type="submit" className="btn btn-full">{isRegister ? 'Sign Up' : 'Sign In'}</button>
+                {isRegister && <div className="form-group"><label>Name</label><input required value={form.name} onChange={set('name')} placeholder="Rahul Sharma" /></div>}
+                <div className="form-group"><label>Email</label><input type="email" required value={form.email} onChange={set('email')} placeholder="rahul@example.com" /></div>
+                {isRegister && <div className="form-group"><label>Phone</label><input type="tel" required value={form.phone} onChange={set('phone')} placeholder="9876543210" /></div>}
+                <div className="form-group"><label>Password</label><input type="password" required minLength={6} value={form.password} onChange={set('password')} placeholder="••••••••" /></div>
+                <button type="submit" className="btn btn-full">{isRegister ? 'Sign up' : 'Login'}</button>
             </form>
             <p className="muted" style={{ marginTop: '1rem', textAlign: 'center' }}>
-                {isRegister ? <>Already registered? <Link to="/login">Login</Link></> : <>New user? <Link to="/register">Register</Link></>}
+                {isRegister ? <>Already registered? <Link to="/login">Login</Link></> : <>New patient? <Link to="/register">Sign up</Link></>}
             </p>
+            {!isRegister && <p className="muted" style={{ marginTop: '.75rem', fontSize: '.8rem' }}>Doctors log in here after their application is approved. Demo: patient@medicare.in / patient123, doctor@medicare.in / doctor123</p>}
         </div>
     );
 }
@@ -102,13 +81,13 @@ export function DoctorsPage({ user, onBook }) {
     const [selectedDoc, setSelectedDoc] = useState(null);
     const navigate = useNavigate();
 
-    const filtered = DOCTORS.filter((d) =>
+    const filtered = getApprovedDoctors().filter((d) =>
         d.name.toLowerCase().includes(search.toLowerCase()) && (spec === '' || d.specialization === spec)
     );
 
     const openModal = (doc) => {
-        if (!user) {
-            alert('Please login first to book a slot.');
+        if (!user || user.role !== 'patient') {
+            alert('Please login as a patient to book a slot.');
             return navigate('/login');
         }
         setSelectedDoc(doc);
@@ -121,10 +100,7 @@ export function DoctorsPage({ user, onBook }) {
                 <input placeholder="Search by doctor name..." value={search} onChange={(e) => setSearch(e.target.value)} />
                 <select value={spec} onChange={(e) => setSpec(e.target.value)}>
                     <option value="">All Specializations</option>
-                    <option value="Cardiologist">Cardiologist</option>
-                    <option value="Dermatologist">Dermatologist</option>
-                    <option value="Pediatrician">Pediatrician</option>
-                    <option value="Orthopedic">Orthopedic</option>
+                    {SPECS.map((x) => <option key={x} value={x}>{x}</option>)}
                 </select>
             </div>
             <div className="grid">
@@ -144,7 +120,8 @@ export function DoctorsPage({ user, onBook }) {
                     doctor={selectedDoc}
                     onClose={() => setSelectedDoc(null)}
                     onSave={(date, slot) => {
-                        onBook(selectedDoc, date, slot);
+                        const err = onBook(selectedDoc, date, slot);
+                        if (err) return alert(err);
                         setSelectedDoc(null);
                         navigate('/patient/appointments');
                     }}

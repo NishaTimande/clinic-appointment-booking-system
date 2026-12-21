@@ -75,7 +75,7 @@ function AdminDashboard() {
 
   useEffect(() => {
     if (!user || user.role !== 'admin') {
-      navigate('/')
+      navigate('/admin/login')
     }
   }, [user, navigate])
 
