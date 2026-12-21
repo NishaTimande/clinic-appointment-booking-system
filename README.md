@@ -1,21 +1,46 @@
-# Clinic Appointment Booking System - Frontend
+# MediCare+ | Clinic Appointment Booking System
 
-React + Vite frontend.
+A web app where patients book doctor appointments, doctors manage their schedule, and an admin manages the clinic.
+
+This version is the **React + Vite frontend**. Data is stored in the browser (localStorage). A backend is not connected yet.
+
+## Features
+
+**Patient**
+- Sign up and log in
+- Search doctors by name or specialization
+- Book, reschedule and cancel appointments
+- Review a doctor after a completed visit
+
+**Doctor**
+- Apply to join (needs admin approval)
+- View the daily schedule and confirm, complete or cancel appointments
+- Set weekly availability
+- Request profile changes (needs admin approval)
+
+**Admin**
+- Approve or reject doctor applications and profile changes
+- View patients, doctors and appointments
+- Dashboard with charts
+- Reset the demo data
 
 ## Run locally
+
 ```bash
-cd frontend
+git clone https://github.com/rahullengare/clinic-appointment-booking-system.git
+cd clinic-appointment-booking-system/frontend
 npm install
 npm run dev
-Open http://localhost:5173
 ```
 
-## Folder structure
-- src/pages/doctor/  Doctor Schedule and Availability
-- src/pages/admin/   Admin Dashboard
-- src/pages/auth/    Login (to be added)
-- src/pages/patient/ Patient pages (to be added)
+Open http://localhost:5173
 
-## Notes
-- The current Login screen is temporary and will be replaced by the real Login page.
-- Data is stored in localStorage for now. The backend will replace it.
+## Demo accounts
+
+| Role    | Email               | Password   | Login page     |
+|---------|---------------------|------------|----------------|
+| Patient | patient@medicare.in | patient123 | `/login`       |
+| Doctor  | doctor@medicare.in  | doctor123  | `/login`       |
+| Admin   | admin@medicare.in   | admin123   | `/admin/login` |
+
+These are sample accounts for the demo only.
