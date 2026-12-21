@@ -1,13 +1,13 @@
 import { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { findDoctor } from '../../store'
+import { findDoctor, getDoctors, write } from '../../store'
 import { useUser } from '../../contexts/UserContext'
 import { doctors } from '../../data/mockData'
 import Sidebar from '../../components/Sidebar'
 import PageHeader from '../../components/PageHeader'
 import Toast from '../../components/Toast'
 import Button from '../../components/Button'
-import { User, Clock, Plus, Trash2, Save, Edit2, X } from 'lucide-react'
+import { Clock, Plus, Trash2, Save } from 'lucide-react'
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 const SLOT_MINUTES_OPTIONS = [15, 20, 30, 45, 60]
@@ -23,19 +23,12 @@ for (let hour = 6; hour <= 22; hour++) {
 function Availability() {
   const navigate = useNavigate()
   const { user } = useUser()
-  const [isEditingProfile, setIsEditingProfile] = useState(false)
-  const [profile, setProfile] = useState(() => findDoctor(user?.id) || doctors[0])
+  const currentDoctor = findDoctor(user?.doctorId || user?.id)
   const [availability, setAvailability] = useState(() => {
-    const saved = localStorage.getItem('clinicAvailability')
-    const version = localStorage.getItem('clinicDataVersion')
-    if (saved && version === 'v4') {
-      try {
-        return JSON.parse(saved)
-      } catch {
-        return doctors[0].weeklyAvailability
-      }
+    if (currentDoctor && currentDoctor.weeklyAvailability) {
+      return currentDoctor.weeklyAvailability
     }
-    return doctors[0].weeklyAvailability
+    return []
   })
   const [selectedDay, setSelectedDay] = useState('Monday')
   const [toast, setToast] = useState(null)
@@ -48,9 +41,16 @@ function Availability() {
   }, [user, navigate])
 
   useEffect(() => {
-    localStorage.setItem('clinicDataVersion', 'v4')
-    localStorage.setItem('clinicAvailability', JSON.stringify(availability))
-  }, [availability])
+    if (currentDoctor) {
+      const doctors = getDoctors()
+      const updatedDoctors = doctors.map(d => 
+        String(d.id) === String(currentDoctor.id) 
+          ? { ...d, weeklyAvailability: availability }
+          : d
+      )
+      write('mc_doctors', updatedDoctors)
+    }
+  }, [availability, currentDoctor])
 
   if (!user || user.role !== 'doctor') return null
 
@@ -81,16 +81,6 @@ function Availability() {
   const selectedDaySchedule = availability.find(a => a.day === selectedDay)
   const timeSlots = useMemo(() => generateTimeSlots(selectedDaySchedule), [selectedDaySchedule])
 
-  const getInitials = (name) => {
-    if (!name || typeof name !== 'string') return '??'
-    return name.split(' ').map(n => n[0]).join('').toUpperCase()
-  }
-
-  const handleProfileSave = () => {
-    setIsEditingProfile(false)
-    setToast({ message: 'Profile updated successfully', type: 'success' })
-  }
-
   const handleAvailabilitySave = () => {
     const errors = {}
     availability.forEach(daySchedule => {
@@ -106,6 +96,15 @@ function Availability() {
     }
     
     setValidationErrors({})
+    if (currentDoctor) {
+      const doctors = getDoctors()
+      const updatedDoctors = doctors.map(d => 
+        String(d.id) === String(currentDoctor.id) 
+          ? { ...d, weeklyAvailability: availability }
+          : d
+      )
+      write('mc_doctors', updatedDoctors)
+    }
     setToast({ message: 'Availability updated successfully', type: 'success' })
   }
 
@@ -144,98 +143,11 @@ function Availability() {
     <div className="flex min-h-screen bg-gray-50">
       <Sidebar userRole="doctor" />
       
-      <main className="flex-1 p-6 pt-20 lg:pt-6 lg:p-8">
+      <main className="flex-1 p-6 pt-20 lg:pt-6 lg:p-8 mc-page-wrapper">
         <PageHeader 
-          title="Profile & Availability"
-          subtitle="Manage your profile and weekly schedule"
+          title="Availability"
+          subtitle="Manage your weekly schedule"
         />
-
-        <div className="card p-6 mb-8">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-semibold text-gray-900">Profile</h3>
-            {!isEditingProfile ? (
-              <Button variant="outline" icon={Edit2} onClick={() => setIsEditingProfile(true)}>
-                Edit
-              </Button>
-            ) : (
-              <div className="flex space-x-2">
-                <Button variant="cancel" icon={X} onClick={() => setIsEditingProfile(false)}>
-                  Cancel
-                </Button>
-                <Button variant="primary" icon={Save} onClick={handleProfileSave}>
-                  Save
-                </Button>
-              </div>
-            )}
-          </div>
-
-          <div className="flex items-center space-x-4 mb-6 pb-6 border-b border-gray-100">
-            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
-              <span className="text-blue-600 font-bold text-xl">
-                {getInitials(profile.name)}
-              </span>
-            </div>
-            <div>
-              <h4 className="text-lg font-semibold text-gray-900">{profile.name}</h4>
-              <p className="text-gray-600">{profile.specialization}</p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Specialization</label>
-              {isEditingProfile ? (
-                <input
-                  type="text"
-                  value={profile.specialization}
-                  onChange={(e) => setProfile({ ...profile, specialization: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              ) : (
-                <p className="text-gray-900">{profile.specialization}</p>
-              )}
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Experience (Years)</label>
-              {isEditingProfile ? (
-                <input
-                  type="number"
-                  value={profile.experienceYears}
-                  onChange={(e) => setProfile({ ...profile, experienceYears: parseInt(e.target.value) })}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              ) : (
-                <p className="text-gray-900">{profile.experienceYears} years</p>
-              )}
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Consultation Fee (₹)</label>
-              {isEditingProfile ? (
-                <input
-                  type="number"
-                  value={profile.fee}
-                  onChange={(e) => setProfile({ ...profile, fee: parseInt(e.target.value) })}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              ) : (
-                <p className="text-gray-900">₹{profile.fee}</p>
-              )}
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Bio</label>
-              {isEditingProfile ? (
-                <textarea
-                  value={profile.bio}
-                  onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
-                  rows={3}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-                />
-              ) : (
-                <p className="text-gray-900">{profile.bio}</p>
-              )}
-            </div>
-          </div>
-        </div>
 
         <div className="card p-6 mb-8">
           <div className="flex items-center justify-between mb-6">

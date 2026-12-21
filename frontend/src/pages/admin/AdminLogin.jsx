@@ -1,14 +1,24 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { Shield } from 'lucide-react'
+import { Shield, User } from 'lucide-react'
 import { useUser } from '../../contexts/UserContext'
-import { loginAdmin } from '../../store'
+import { loginAdmin, getUsers } from '../../store'
 
 export default function AdminLogin() {
   const { login } = useUser()
   const navigate = useNavigate()
   const [f, setF] = useState({ email: '', password: '' })
   const [error, setError] = useState('')
+  const submitButtonRef = useRef(null)
+  
+  const adminAccount = getUsers().find(u => u.role === 'admin' && u.email === 'admin@medicare.in')
+  
+  const fillDemoAccount = (email, password) => {
+    setError('')
+    setF({ email, password })
+    setTimeout(() => submitButtonRef.current?.focus(), 0)
+  }
+  
   const submit = (e) => {
     e.preventDefault()
     const r = loginAdmin(f.email, f.password)
@@ -24,8 +34,36 @@ export default function AdminLogin() {
         {error && <p role="alert" className="text-red-700 text-sm">{error}</p>}
         <label className="block text-sm font-medium text-gray-700">Email<input type="email" required className={inp} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
         <label className="block text-sm font-medium text-gray-700">Password<input type="password" required className={inp} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></label>
-        <button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg">Login as admin</button>
-        <p className="text-xs text-gray-500">Demo: admin@medicare.in / admin123</p>
+        <button ref={submitButtonRef} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg">Login as admin</button>
+        <p className="text-xs text-gray-500 font-medium text-center" style={{ marginTop: '1rem' }}>Click an account to fill the form</p>
+        {adminAccount && (
+          <button
+            type="button"
+            onClick={() => fillDemoAccount(adminAccount.email, adminAccount.password)}
+            style={{
+              width: '100%',
+              padding: '0.75rem 1rem',
+              border: '1px solid #e5e7eb',
+              borderRadius: '0.5rem',
+              backgroundColor: 'white',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.75rem',
+              fontSize: '0.875rem',
+              color: '#374151',
+              transition: 'all 0.2s',
+              textAlign: 'left'
+            }}
+            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f9fafb'}
+            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'white'}
+          >
+            <User size={18} style={{ color: '#6b7280', flexShrink: 0 }} />
+            <span style={{ fontWeight: '500', flexShrink: 0 }}>Admin</span>
+            <span style={{ color: '#9ca3af' }}>—</span>
+            <span style={{ wordBreak: 'break-word' }}>{adminAccount.email} / {adminAccount.password}</span>
+          </button>
+        )}
         <Link to="/" className="text-sm text-blue-700 underline">Back to website</Link>
       </form>
     </div>

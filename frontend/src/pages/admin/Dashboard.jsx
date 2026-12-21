@@ -1,7 +1,8 @@
 import { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useUser } from '../../contexts/UserContext'
-import { doctors, appointments, adminStats } from '../../data/mockData'
+import { getDoctors, getClinicAppointments } from '../../store'
+import { doctors as seedDoctors, appointments as seedAppointments } from '../../data/mockData'
 import Sidebar from '../../components/Sidebar'
 import PageHeader from '../../components/PageHeader'
 import StatCard from '../../components/StatCard'
@@ -45,32 +46,8 @@ function AdminDashboard() {
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState('All')
   const [appointmentPage, setAppointmentPage] = useState(1)
-  const [doctorsList, setDoctorsList] = useState(() => {
-    const saved = localStorage.getItem('clinicDoctors')
-    const version = localStorage.getItem('clinicDataVersion')
-    if (saved && version === 'v4') {
-      try {
-        const parsed = JSON.parse(saved)
-        return parsed
-      } catch {
-        return doctors
-      }
-    }
-    return doctors
-  })
-  const [appointmentsList, setAppointmentsList] = useState(() => {
-    const saved = localStorage.getItem('clinicAppointments')
-    const version = localStorage.getItem('clinicDataVersion')
-    if (saved && version === 'v4') {
-      try {
-        const parsed = JSON.parse(saved)
-        return parsed.filter(apt => doctors.some(d => d.id === apt.doctorId))
-      } catch {
-        return appointments
-      }
-    }
-    return appointments
-  })
+  const [doctorsList, setDoctorsList] = useState(() => getDoctors())
+  const [appointmentsList, setAppointmentsList] = useState(() => getClinicAppointments())
   const [formErrors, setFormErrors] = useState({})
 
   useEffect(() => {
@@ -80,9 +57,8 @@ function AdminDashboard() {
   }, [user, navigate])
 
   useEffect(() => {
-    localStorage.setItem('clinicDataVersion', 'v4')
-    localStorage.setItem('clinicDoctors', JSON.stringify(doctorsList))
-  }, [doctorsList])
+    setDoctorsList(getDoctors())
+  }, [])
 
   useEffect(() => {
     localStorage.setItem('clinicDataVersion', 'v4')
@@ -183,6 +159,12 @@ function AdminDashboard() {
   const capitalizeWords = (str) => {
     return str.split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ')
   }
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return '';
+    const [year, month, day] = dateStr.split('-');
+    return `${day}-${month}-${year}`;
+  };
 
   const handleAddDoctor = (e) => {
     e.preventDefault()
@@ -302,17 +284,22 @@ function AdminDashboard() {
     localStorage.removeItem('clinicAppointments')
     localStorage.removeItem('clinicAvailability')
     localStorage.removeItem('clinicDataVersion')
-    setDoctorsList(doctors)
-    setAppointmentsList(appointments)
+    localStorage.removeItem('mc_profile_requests')
+    localStorage.removeItem('mc_doctors')
+    localStorage.removeItem('mc_reviews')
+    localStorage.removeItem('mc_users')
+    setDoctorsList(seedDoctors)
+    setAppointmentsList(seedAppointments)
     setResetModalOpen(false)
-    setToast({ message: 'Demo data reset', type: 'success' })
+    setToast({ message: 'Demo data reset successfully', type: 'success' })
+    window.location.reload()
   }
 
   return (
     <div className="flex min-h-screen bg-gray-50">
       <Sidebar />
       
-      <main className="flex-1 p-6 pt-20 lg:pt-6 lg:p-8">
+      <main className="flex-1 p-6 pt-20 lg:pt-6 lg:p-8 mc-page-wrapper">
         <div className="flex items-center justify-between mb-6">
           <PageHeader 
             title="Admin Dashboard" 
@@ -573,7 +560,7 @@ function AdminDashboard() {
                         <tr key={apt.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
                           <td className="py-3 px-4 font-medium text-gray-900">{apt.patientName}</td>
                           <td className="py-3 px-4 text-gray-600">{formatDoctorName(doctor?.name) || 'Unknown doctor'}</td>
-                          <td className="py-3 px-4 text-gray-600">{apt.date}</td>
+                          <td className="py-3 px-4 text-gray-600">{formatDate(apt.date)}</td>
                           <td className="py-3 px-4 text-gray-600">{apt.slotStart} - {apt.slotEnd}</td>
                           <td className="py-3 px-4">
                             <StatusBadge status={apt.status} />
