@@ -28,7 +28,7 @@ export default function Approvals() {
   return (
     <div className="flex min-h-screen bg-gray-50">
       <Sidebar />
-      <main className="flex-1 p-6 pt-20 lg:pt-6 lg:p-8 space-y-3">
+      <main className="flex-1 p-6 pt-20 lg:pt-6 lg:p-8 space-y-3 mc-page-wrapper">
         <PageHeader title="Approvals" subtitle="Doctors appear in Find Doctors only after approval" />
         <h2 className="font-bold text-gray-900 pt-2">Doctor profiles</h2>
         {docs.length === 0 && <p className="text-gray-600">No doctor registrations yet.</p>}

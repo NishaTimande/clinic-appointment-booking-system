@@ -11,6 +11,8 @@ export const doctors = [
     specialization: 'Cardiologist',
     experienceYears: 15,
     fee: 1500,
+    hospitalName: 'City Heart Care Center',
+    receptionPhone: '+91 98765 43210',
     bio: 'Expert in interventional cardiology with over 15 years of experience treating heart conditions.',
     weeklyAvailability: [
       { day: 'Monday', start: '09:00', end: '17:00', slotMinutes: 30 },
@@ -24,6 +26,8 @@ export const doctors = [
     specialization: 'Dermatologist',
     experienceYears: 10,
     fee: 800,
+    hospitalName: 'Skin & Wellness Clinic',
+    receptionPhone: '+91 98765 43211',
     bio: 'Specialized in treating skin conditions and cosmetic dermatology procedures.',
     weeklyAvailability: [
       { day: 'Tuesday', start: '10:00', end: '18:00', slotMinutes: 30 },
@@ -37,6 +41,8 @@ export const doctors = [
     specialization: 'Orthopedic Surgeon',
     experienceYears: 20,
     fee: 2000,
+    hospitalName: 'Ortho Care Hospital',
+    receptionPhone: '+91 98765 43212',
     bio: 'Specialist in joint replacement surgeries and sports injuries.',
     weeklyAvailability: [
       { day: 'Monday', start: '08:00', end: '16:00', slotMinutes: 45 },
@@ -50,6 +56,8 @@ export const doctors = [
     specialization: 'Pediatrician',
     experienceYears: 12,
     fee: 600,
+    hospitalName: 'Little Hearts Pediatric Center',
+    receptionPhone: '+91 98765 43213',
     bio: 'Dedicated to child healthcare and pediatric emergencies.',
     weeklyAvailability: [
       { day: 'Monday', start: '09:00', end: '17:00', slotMinutes: 20 },
@@ -64,6 +72,8 @@ export const doctors = [
     specialization: 'Neurologist',
     experienceYears: 18,
     fee: 1800,
+    hospitalName: 'Neuro Care Institute',
+    receptionPhone: '+91 98765 43214',
     bio: 'Expert in treating neurological disorders and brain-related conditions.',
     weeklyAvailability: [
       { day: 'Tuesday', start: '11:00', end: '19:00', slotMinutes: 30 },
@@ -77,6 +87,8 @@ export const doctors = [
     specialization: 'Gynecologist',
     experienceYears: 9,
     fee: 1000,
+    hospitalName: 'Women\'s Health Clinic',
+    receptionPhone: '+91 98765 43215',
     bio: 'Specializes in women\'s health, prenatal care, and gynecological surgeries.',
     weeklyAvailability: [
       { day: 'Monday', start: '10:00', end: '18:00', slotMinutes: 30 },
@@ -90,6 +102,8 @@ export const doctors = [
     specialization: 'ENT Specialist',
     experienceYears: 14,
     fee: 900,
+    hospitalName: 'ENT Care Center',
+    receptionPhone: '+91 98765 43216',
     bio: 'Expert in ear, nose, and throat disorders including sinus surgeries and hearing treatments.',
     weeklyAvailability: [
       { day: 'Tuesday', start: '09:00', end: '17:00', slotMinutes: 30 },
@@ -103,6 +117,8 @@ export const doctors = [
     specialization: 'Ophthalmologist',
     experienceYears: 11,
     fee: 1100,
+    hospitalName: 'Eye Vision Center',
+    receptionPhone: '+91 98765 43217',
     bio: 'Specialized in eye care, cataract surgery, and vision correction procedures.',
     weeklyAvailability: [
       { day: 'Monday', start: '11:00', end: '19:00', slotMinutes: 30 },
@@ -116,6 +132,8 @@ export const doctors = [
     specialization: 'General Physician',
     experienceYears: 8,
     fee: 500,
+    hospitalName: 'City General Hospital',
+    receptionPhone: '+91 98765 43218',
     bio: 'Provides comprehensive primary care services for common illnesses and health checkups.',
     weeklyAvailability: [
       { day: 'Monday', start: '08:00', end: '20:00', slotMinutes: 20 },
@@ -131,6 +149,8 @@ export const doctors = [
     specialization: 'Psychiatrist',
     experienceYears: 13,
     fee: 1400,
+    hospitalName: 'Mind & Wellness Clinic',
+    receptionPhone: '+91 98765 43219',
     bio: 'Specializes in mental health, anxiety disorders, depression, and cognitive behavioral therapy.',
     weeklyAvailability: [
       { day: 'Tuesday', start: '10:00', end: '18:00', slotMinutes: 45 },

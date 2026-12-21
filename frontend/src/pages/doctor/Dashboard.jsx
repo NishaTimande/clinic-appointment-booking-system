@@ -10,13 +10,14 @@ import StatusBadge from '../../components/StatusBadge'
 import EmptyState from '../../components/EmptyState'
 import Toast from '../../components/Toast'
 import Button from '../../components/Button'
-import { Calendar, CalendarDays, Clock, CheckCircle, XCircle, User, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Calendar, CalendarDays, Clock, CheckCircle, XCircle, User, ChevronLeft, ChevronRight, Phone, Mail, Ban } from 'lucide-react'
 
 function DoctorDashboard() {
   const navigate = useNavigate()
   const { user } = useUser()
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0])
   const [weekOffset, setWeekOffset] = useState(0)
+  const [statusFilter, setStatusFilter] = useState('All')
   const [toast, setToast] = useState(null)
   const [appointmentsList, setAppointmentsList] = useState(() => {
     const saved = localStorage.getItem('clinicAppointments')
@@ -44,13 +45,34 @@ function DoctorDashboard() {
 
   if (!user || user.role !== 'doctor') return null
 
-  const currentDoctor = findDoctor(user?.id) || doctors[0]
+  const currentDoctor = findDoctor(user?.doctorId || user?.id)
+  if (!currentDoctor) {
+    return (
+      <div className="flex min-h-screen bg-gray-50">
+        <Sidebar userRole="doctor" />
+        <main className="flex-1 p-6 pt-20 lg:pt-6 lg:p-8 mc-page-wrapper">
+          <PageHeader 
+            title="Doctor Schedule"
+            subtitle="Manage your daily appointments"
+          />
+          <EmptyState 
+            icon={User}
+            title="Doctor profile not found"
+            description="Your doctor profile could not be found. Please contact the admin."
+          />
+        </main>
+      </div>
+    )
+  }
 
   const dayAppointments = useMemo(() => {
-    return appointmentsList
+    const filtered = appointmentsList
       .filter(apt => apt.doctorId === currentDoctor.id && apt.date === selectedDate)
-      .sort((a, b) => a.slotStart.localeCompare(b.slotStart))
-  }, [appointmentsList, selectedDate, currentDoctor.id])
+    if (statusFilter !== 'All') {
+      return filtered.filter(apt => apt.status === statusFilter).sort((a, b) => a.slotStart.localeCompare(b.slotStart))
+    }
+    return filtered.sort((a, b) => a.slotStart.localeCompare(b.slotStart))
+  }, [appointmentsList, selectedDate, currentDoctor.id, statusFilter])
 
   const weekDates = useMemo(() => {
     const dates = []
@@ -63,7 +85,7 @@ function DoctorDashboard() {
       date.setDate(startOfWeek.getDate() + i)
       const dateStr = date.toISOString().split('T')[0]
       const count = appointmentsList.filter(
-        apt => apt.doctorId === currentDoctor.id && apt.date === dateStr
+        apt => String(apt.doctorId) === String(currentDoctor.id) && apt.date === dateStr
       ).length
       dates.push({
         date: dateStr,
@@ -80,7 +102,8 @@ function DoctorDashboard() {
     total: dayAppointments.length,
     pending: dayAppointments.filter(apt => apt.status === 'Pending').length,
     confirmed: dayAppointments.filter(apt => apt.status === 'Confirmed').length,
-    completed: dayAppointments.filter(apt => apt.status === 'Completed').length
+    completed: dayAppointments.filter(apt => apt.status === 'Completed').length,
+    cancelled: dayAppointments.filter(apt => apt.status === 'Cancelled').length
   }
 
   const getInitials = (name) => {
@@ -95,6 +118,17 @@ function DoctorDashboard() {
     setToast({ message: `Appointment ${newStatus}`, type: 'success' })
   }
 
+  const isFutureDate = (dateStr) => {
+    const today = new Date().toISOString().split('T')[0]
+    return dateStr > today
+  }
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return '';
+    const [year, month, day] = dateStr.split('-');
+    return `${day}-${month}-${year}`;
+  };
+
   const formattedDate = new Date(selectedDate).toLocaleDateString('en-US', {
     weekday: 'long',
     year: 'numeric',
@@ -106,7 +140,7 @@ function DoctorDashboard() {
     <div className="flex min-h-screen bg-gray-50">
       <Sidebar userRole="doctor" />
       
-      <main className="flex-1 p-6 pt-20 lg:pt-6 lg:p-8">
+      <main className="flex-1 p-6 pt-20 lg:pt-6 lg:p-8 mc-page-wrapper">
         <PageHeader 
           title="Doctor Schedule"
           subtitle="Manage your daily appointments"
@@ -123,6 +157,22 @@ function DoctorDashboard() {
             />
           </div>
           <p className="text-sm text-gray-500">{formattedDate}</p>
+        </div>
+
+        <div className="flex flex-wrap gap-2 mb-6">
+          {['All', 'Pending', 'Confirmed', 'Completed', 'Cancelled'].map((filter) => (
+            <button
+              key={filter}
+              onClick={() => setStatusFilter(filter)}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                statusFilter === filter
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
+              }`}
+            >
+              {filter}
+            </button>
+          ))}
         </div>
 
         <div className="flex items-center gap-2 mb-6 overflow-x-auto pb-2">
@@ -166,7 +216,7 @@ function DoctorDashboard() {
           </button>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6 mb-8">
           <StatCard 
             title="Total Appointments" 
             value={stats.total} 
@@ -187,13 +237,18 @@ function DoctorDashboard() {
             value={stats.completed} 
             icon={User} 
           />
+          <StatCard 
+            title="Cancelled" 
+            value={stats.cancelled} 
+            icon={Ban} 
+          />
         </div>
 
         <div className="card p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-6">
-            {selectedDate === new Date().toISOString().split('T')[0] 
-              ? "Today's Timeline" 
-              : `Timeline for ${new Date(selectedDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`}
+            {selectedDate === new Date().toISOString().split('T')[0]
+              ? "Today's Timeline"
+              : `Timeline for ${formatDate(selectedDate)}`}
           </h3>
           
           {dayAppointments.length === 0 ? (
@@ -218,12 +273,27 @@ function DoctorDashboard() {
                       <p className="font-medium text-gray-900">{apt.patientName}</p>
                       <StatusBadge status={apt.status} />
                     </div>
-                    <div className="flex items-center space-x-4 text-sm text-gray-600">
+                    <div className="flex items-center space-x-4 text-sm text-gray-600 mb-1">
                       <span className="flex items-center">
                         <Clock size={14} className="mr-1" />
                         {apt.slotStart} - {apt.slotEnd}
                       </span>
-                      <span>{apt.reason}</span>
+                      <span>{apt.reason && apt.reason !== 'Booked online' ? apt.reason : 'Booked online'}</span>
+                    </div>
+                    <div className="flex items-center space-x-4 text-xs text-gray-500">
+                      {apt.patientPhone && (
+                        <span className="flex items-center">
+                          <Phone size={12} className="mr-1" />
+                          {apt.patientPhone}
+                        </span>
+                      )}
+                      {apt.patientEmail && (
+                        <span className="flex items-center">
+                          <Mail size={12} className="mr-1" />
+                          {apt.patientEmail}
+                        </span>
+                      )}
+                      {!apt.patientPhone && !apt.patientEmail && <span>—</span>}
                     </div>
                   </div>
                   <div className="flex flex-col sm:flex-row gap-2">
@@ -251,6 +321,7 @@ function DoctorDashboard() {
                           variant="primary" 
                           size="sm"
                           onClick={() => updateStatus(apt.id, 'Completed')}
+                          disabled={isFutureDate(apt.date)}
                         >
                           Complete
                         </Button>

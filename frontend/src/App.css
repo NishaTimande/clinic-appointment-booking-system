@@ -117,9 +117,17 @@
     border: 1px solid #cbd5e1;
 }
 
+.mc-app .btn-outline:hover {
+    background: #f1f5f9;
+}
+
 .mc-app .btn-danger {
     background: #fee2e2;
     color: #dc2626;
+}
+
+.mc-app .btn-danger:hover {
+    background: #fecaca;
 }
 
 .mc-app .filters {
@@ -130,18 +138,31 @@
 
 .mc-app .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    grid-template-columns: 1fr;
     gap: 1rem;
+}
+
+@media (min-width: 640px) {
+    .mc-app .grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 1024px) {
+    .mc-app .grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
 }
 
 .mc-app .tag {
     background: #e0e7ff;
     color: #3730a3;
-    padding: 0.2rem 0.6rem;
-    border-radius: 5px;
+    padding: 2px 10px;
+    border-radius: 999px;
     font-size: 0.8rem;
     font-weight: 600;
-    display: inline-block;
+    display: inline-flex;
+    align-self: flex-start;
     margin-bottom: 0.5rem;
 }
 
@@ -194,7 +215,17 @@
     font-weight: 600;
 }
 
-.mc-app .status.Upcoming {
+.mc-app .status.Pending {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.mc-app .status.Confirmed {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.mc-app .status.Completed {
     background: #dcfce7;
     color: #16a34a;
 }
@@ -202,11 +233,6 @@
 .mc-app .status.Cancelled {
     background: #fee2e2;
     color: #dc2626;
-}
-
-.mc-app .status.Past {
-    background: #f1f5f9;
-    color: #64748b;
 }
 
 .mc-app .modal-bg {
@@ -224,4 +250,15 @@
     border-radius: 10px;
     width: 90%;
     max-width: 400px;
+}
+
+.mc-app .mc-page-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+}
+
+.mc-app .demo-account-btn:focus {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
 }

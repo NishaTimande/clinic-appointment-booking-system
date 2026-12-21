@@ -10,6 +10,12 @@ const PILL = { Pending: 'bg-amber-100 text-amber-800', Approved: 'bg-emerald-100
 const Pill = ({ s }) => <span className={`px-2 py-1 rounded-full text-xs font-semibold ${PILL[s] || 'bg-gray-100 text-gray-700'}`}>{s}</span>
 const Btn = ({ c = 'blue', ...p }) => <button {...p} className={`px-3 py-1.5 rounded-lg text-sm font-medium ${c === 'blue' ? 'bg-blue-600 text-white hover:bg-blue-700' : 'border border-red-300 text-red-700 hover:bg-red-50'}`} />
 
+const formatDate = (dateStr) => {
+  if (!dateStr) return '';
+  const [year, month, day] = dateStr.split('-');
+  return `${day}-${month}-${year}`;
+};
+
 function Table({ head, rows, empty }) {
   if (!rows.length) return <p className="bg-white border border-gray-200 rounded-xl p-6 text-gray-600">{empty}</p>
   return (
@@ -40,7 +46,7 @@ export default function AdminPanel() {
   return (
     <div className="flex min-h-screen bg-gray-50">
       <Sidebar />
-      <main className="flex-1 p-6 pt-20 lg:pt-6 lg:p-8 space-y-5 min-w-0">
+      <main className="flex-1 p-6 pt-20 lg:pt-6 lg:p-8 space-y-5 min-w-0 mc-page-wrapper">
         <PageHeader title="Admin Panel" subtitle="Manage patients, doctor applications, working doctors and appointments" />
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {stats.map(([l, n, t]) => (
@@ -76,7 +82,7 @@ export default function AdminPanel() {
             d.approval === 'Approved' ? <Btn key="b" c="red" onClick={() => act(setDoctorApproval, d.id, 'Suspended')}>Suspend</Btn> : <Btn key="b" onClick={() => act(setDoctorApproval, d.id, 'Approved')}>Reinstate</Btn>])} />}
 
         {tab === 'Appointments' && <Table head={['Patient', 'Doctor', 'Date', 'Time', 'Status']} empty="No appointments yet."
-          rows={[...appts].sort((a, b) => b.date.localeCompare(a.date)).map((a) => [a.patientName, dName(a.doctorId), a.date, a.slotStart, <Pill key="s" s={a.status} />])} />}
+          rows={[...appts].sort((a, b) => b.date.localeCompare(a.date)).map((a) => [a.patientName, dName(a.doctorId), formatDate(a.date), a.slotStart, <Pill key="s" s={a.status} />])} />}
       </main>
     </div>
   )
