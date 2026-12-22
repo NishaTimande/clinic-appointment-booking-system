@@ -19,7 +19,7 @@ import ProfileRequests from './admin/pages/ProfileRequests'
 import AdminPanel from './admin/pages/AdminPanel'
 import AdminLogin from './admin/pages/AdminLogin'
 import AdminErrorBoundary from './admin/components/AdminErrorBoundary'
-import { activeBooking, bookableAfter, isTaken, bookClinic, updateClinic, getClinicAppointments } from './services/store'
+import { isSlotBookable, getConflictingAppointment, isTaken, bookClinic, updateClinic, getClinicAppointments } from './services/store'
 import './styles/app.css'
 
 function Routed() {
@@ -40,9 +40,23 @@ function Routed() {
   const allAppointments = getClinicAppointments()
 
   const book = (doc, date, slot, reason) => {
-    const act = activeBooking(user.email)
-    if (act) {
-      showToast(`You already have an appointment on ${act.date} at ${act.slotStart}. You can book again after ${bookableAfter(act).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}, or cancel it first.`, 'error')
+    const to24 = (t) => { const [hm, ap] = t.split(' '); let [h, m] = hm.split(':').map(Number); if (ap === 'PM' && h < 12) h += 12; if (ap === 'AM' && h === 12) h = 0; return [h, m] }
+    const fmt = (h, m) => `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+    const [h, m] = to24(slot)
+    const slotStart = fmt(h, m)
+
+    if (!isSlotBookable(user.email, doc.id, date, slotStart)) {
+      const conflict = getConflictingAppointment(user.email, doc.id, date, slotStart)
+      if (conflict) {
+        const [year, month, day] = conflict.appointment.date.split('-')
+        const [ch, cm] = conflict.appointment.slotStart.split(':')
+        const period = ch >= 12 ? 'PM' : 'AM'
+        const hour = ch % 12 || 12
+        const timeStr = `${hour}:${String(cm).padStart(2, '0')} ${period}`
+        showToast(`This slot is within 90 minutes of another appointment on ${day}-${month}-${year} at ${timeStr}.`, 'error')
+      } else {
+        showToast('This slot is not available. Please pick another time.', 'error')
+      }
       return 'limit'
     }
     if (isTaken(doc.id, date, slot)) {
@@ -57,6 +71,25 @@ function Routed() {
   }
   const reschedule = (id) => (date, slot, reason) => {
     const a = appts.find((x) => x.id === id)
+    const to24 = (t) => { const [hm, ap] = t.split(' '); let [h, m] = hm.split(':').map(Number); if (ap === 'PM' && h < 12) h += 12; if (ap === 'AM' && h === 12) h = 0; return [h, m] }
+    const fmt = (h, m) => `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+    const [h, m] = to24(slot)
+    const slotStart = fmt(h, m)
+
+    if (!isSlotBookable(user.email, a.doctorId, date, slotStart, id)) {
+      const conflict = getConflictingAppointment(user.email, a.doctorId, date, slotStart, id)
+      if (conflict) {
+        const [year, month, day] = conflict.appointment.date.split('-')
+        const [ch, cm] = conflict.appointment.slotStart.split(':')
+        const period = ch >= 12 ? 'PM' : 'AM'
+        const hour = ch % 12 || 12
+        const timeStr = `${hour}:${String(cm).padStart(2, '0')} ${period}`
+        showToast(`This slot is within 90 minutes of another appointment on ${day}-${month}-${year} at ${timeStr}.`, 'error')
+      } else {
+        showToast('This slot is not available. Please pick another time.', 'error')
+      }
+      return 'limit'
+    }
     if (isTaken(a.doctorId, date, slot, id)) {
       showToast('That slot is already booked. Please pick another time.', 'error')
       return 'taken'

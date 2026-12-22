@@ -139,8 +139,8 @@ function DoctorDashboard() {
   return (
     <div className="flex min-h-screen bg-gray-50">
       <Sidebar userRole="doctor" />
-      
-      <main className="flex-1 p-6 pt-20 lg:pt-6 lg:p-8 mc-page-wrapper">
+
+      <main className="flex-1 ml-64 p-6 pt-20 lg:pt-6 lg:p-8 mc-page-wrapper">
         <PageHeader 
           title="Doctor Schedule"
           subtitle="Manage your daily appointments"
@@ -250,15 +250,15 @@ function DoctorDashboard() {
               ? "Today's Timeline"
               : `Timeline for ${formatDate(selectedDate)}`}
           </h3>
-          
+
           {dayAppointments.length === 0 ? (
-            <EmptyState 
+            <EmptyState
               icon={CalendarDays}
               title="No appointments for this day"
               description="You have no appointments scheduled for the selected date"
             />
           ) : (
-            <div className="space-y-4">
+            <div className="max-h-[60vh] overflow-y-auto space-y-4 pr-2">
               {dayAppointments.map(apt => (
                 <div key={apt.id} className="flex items-start space-x-4 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
                   <div className="flex-shrink-0">

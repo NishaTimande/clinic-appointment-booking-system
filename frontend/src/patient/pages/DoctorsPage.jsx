@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Phone } from 'lucide-react'
-import { getApprovedDoctors, activeBooking, bookableAfter } from '../../services/store'
+import { getApprovedDoctors, activeBooking } from '../../services/store'
 import { useToast } from '../../shared/components/ToastProvider'
 import { SPECS } from '../../shared/constants'
 import { SlotModal } from '../components/SlotModal'
@@ -32,10 +32,11 @@ export function DoctorsPage({ user, onBook, existingAppointments = [] }) {
 
     return (
         <div className="mc-page-wrapper">
-            {user && activeBooking(user.email) && (() => { const a = activeBooking(user.email); return (
+            {user && (() => { const a = activeBooking(user.email); if (!a) return null; const [year, month, day] = a.date.split('-'); const [h, m] = a.slotStart.split(':'); const period = h >= 12 ? 'PM' : 'AM'; const hour = h % 12 || 12; const timeStr = `${hour}:${String(m).padStart(2, '0')} ${period}`; const dateStr = `${day}-${month}-${year}`; return (
                 <div className="card" role="status" style={{ borderLeft: '4px solid #2563eb', marginBottom: '1rem' }}>
-                    You have an appointment on <b>{a.date}</b> at <b>{a.slotStart}</b>. You can book another one after <b>{bookableAfter(a).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</b>.
-                </div>) })()}
+                    You have an appointment on <b>{dateStr}</b> at <b>{timeStr}</b>. You can book another one 90 minutes after this appointment.
+                </div>
+            ) })()}
             <h2 style={{ marginBottom: '1rem' }}>Find Doctors & Book Slot</h2>
             <div className="filters">
                 <input placeholder="Search by doctor name..." value={search} onChange={(e) => setSearch(e.target.value)} />

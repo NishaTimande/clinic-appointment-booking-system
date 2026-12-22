@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { getApprovedDoctors, registerUser, loginUser, findDoctor, getReviews, getAverageRating, addReview, hasReviewed, getClinicAppointments, getUsers } from './store';
+import { getApprovedDoctors, registerUser, loginUser, findDoctor, getReviews, getAverageRating, addReview, hasReviewed, getClinicAppointments, getUsers, hasActiveAppointmentWithDoctor, hasAppointmentWithin90Minutes, getConflictingAppointment } from './store';
 import { Phone, Star, User, Stethoscope } from 'lucide-react';
 import { useToast } from './components/ToastProvider';
 import ConfirmDialog from './components/ConfirmDialog';
@@ -111,11 +111,13 @@ export function AuthPage({ mode, onLogin }) {
 
 function SlotModal({ title, doctor, onClose, onSave, existingAppointments = [], ignoreAppointmentId = null, currentAppointment = null }) {
     const { showToast } = useToast()
+    const { user } = useUser()
     const today = new Date().toISOString().split('T')[0];
     const [date, setDate] = useState(currentAppointment ? currentAppointment.date : today);
     const [slot, setSlot] = useState(currentAppointment ? currentAppointment.slot : '');
     const [reason, setReason] = useState(currentAppointment ? currentAppointment.reason || '' : '');
     const [freshDoctor, setFreshDoctor] = useState(doctor);
+    const [blockReason, setBlockReason] = useState(null);
 
     useEffect(() => {
         const updated = findDoctor(doctor.id);
@@ -232,7 +234,61 @@ function SlotModal({ title, doctor, onClose, onSave, existingAppointments = [], 
         return slotTime < now;
     };
 
-    const availableSlots = generateSlots().filter(s => !isSlotTaken(s) && !isPastSlot(s));
+    const isSlotBlocked = (slotStr) => {
+        if (!user || user.role !== 'patient') return false;
+
+        try {
+            const [h, m] = to24(slotStr);
+            const slotStart = fmt(h, m);
+
+            const conflict = getConflictingAppointment(user.email, freshDoctor.id, date, slotStart, ignoreAppointmentId);
+            if (conflict) {
+                return { blocked: true, conflict };
+            }
+        } catch (e) {
+            console.error('Error checking if slot is blocked:', e);
+        }
+
+        return { blocked: false };
+    };
+
+    const availableSlots = (() => {
+        try {
+            return generateSlots().filter(s => {
+                if (isSlotTaken(s) || isPastSlot(s)) return false;
+                const blockResult = isSlotBlocked(s);
+                return !blockResult.blocked;
+            });
+        } catch (e) {
+            console.error('Error filtering slots:', e);
+            return [];
+        }
+    })();
+
+    const getBlockReason = () => {
+        if (!user || user.role !== 'patient') return null;
+
+        try {
+            const conflict = getConflictingAppointment(user.email, freshDoctor.id, date, null, ignoreAppointmentId);
+            if (conflict) {
+                const [year, month, day] = conflict.appointment.date.split('-');
+                const [h, m] = conflict.appointment.slotStart.split(':');
+                const period = h >= 12 ? 'PM' : 'AM';
+                const hour = h % 12 || 12;
+                const timeStr = `${hour}:${String(m).padStart(2, '0')} ${period}`;
+
+                if (conflict.type === 'same_doctor') {
+                    return `No bookable slots on this date. You already have an appointment at ${timeStr}.`;
+                } else {
+                    return `No bookable slots on this date. You already have an appointment at ${timeStr}.`;
+                }
+            }
+        } catch (e) {
+            console.error('Error getting block reason:', e);
+        }
+
+        return 'No slots available on this day';
+    };
 
     const isSameAsCurrent = currentAppointment && date === currentAppointment.date && slot === currentAppointment.slot;
     const isReschedule = currentAppointment !== null;
@@ -249,6 +305,21 @@ function SlotModal({ title, doctor, onClose, onSave, existingAppointments = [], 
         }
         if (isSlotTaken(slot)) {
             showToast('That slot was just booked. Please pick another time.', 'error')
+            return;
+        }
+        const [h, m] = to24(slot);
+        const slotStart = fmt(h, m);
+        const conflict = getConflictingAppointment(user?.email, freshDoctor.id, date, slotStart, ignoreAppointmentId);
+        if (conflict) {
+            const [ch, cm] = conflict.appointment.slotStart.split(':');
+            const period = ch >= 12 ? 'PM' : 'AM';
+            const hour = ch % 12 || 12;
+            const timeStr = `${hour}:${String(cm).padStart(2, '0')} ${period}`;
+            if (conflict.type === 'same_doctor') {
+                showToast(`You already have an appointment with this doctor at ${timeStr}. Cancel or reschedule it first.`, 'error');
+            } else {
+                showToast(`This slot is within 90 minutes of another appointment at ${timeStr}.`, 'error');
+            }
             return;
         }
         onSave(date, slot, reason);
@@ -269,7 +340,7 @@ function SlotModal({ title, doctor, onClose, onSave, existingAppointments = [], 
                 </div>
                 <label>Available Time Slots</label>
                 {availableSlots.length === 0 ? (
-                    <p style={{ color: '#64748b', fontSize: '0.9rem', marginTop: '0.5rem' }}>No slots available on this day</p>
+                    <p style={{ color: '#dc2626', fontSize: '0.9rem', marginTop: '0.5rem' }}>{getBlockReason() || 'No slots available on this day'}</p>
                 ) : (
                     <div className="slots">
                         {availableSlots.map((s) => (
@@ -395,7 +466,30 @@ export function AppointmentsPage({ list, onReschedule, onCancel, existingAppoint
     const doctors = getApprovedDoctors();
 
     const loadAppointments = () => {
-        setAppointments(getClinicAppointments().filter((a) => a.patientEmail === user?.email));
+        const allAppointments = getClinicAppointments().filter((a) => a.patientEmail === user?.email);
+        const sortedAppointments = [...allAppointments].sort((a, b) => {
+            const aStatus = a.status;
+            const bStatus = b.status;
+
+            const activeStatuses = ['Pending', 'Confirmed'];
+            const inactiveStatuses = ['Completed', 'Cancelled'];
+
+            const aIsActive = activeStatuses.includes(aStatus);
+            const bIsActive = activeStatuses.includes(bStatus);
+
+            if (aIsActive && !bIsActive) return -1;
+            if (!aIsActive && bIsActive) return 1;
+
+            const aDateTime = new Date(`${a.date}T${a.slotStart}`);
+            const bDateTime = new Date(`${b.date}T${b.slotStart}`);
+
+            if (aIsActive && bIsActive) {
+                return aDateTime - bDateTime;
+            }
+
+            return bDateTime - aDateTime;
+        });
+        setAppointments(sortedAppointments);
     };
 
     useEffect(() => {
