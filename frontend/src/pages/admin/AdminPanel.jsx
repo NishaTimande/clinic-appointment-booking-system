@@ -46,7 +46,7 @@ export default function AdminPanel() {
   return (
     <div className="flex min-h-screen bg-gray-50">
       <Sidebar />
-      <main className="flex-1 p-6 pt-20 lg:pt-6 lg:p-8 space-y-5 min-w-0 mc-page-wrapper">
+      <main className="flex-1 ml-64 p-6 pt-20 lg:pt-6 lg:p-8 space-y-5 min-w-0 mc-page-wrapper">
         <PageHeader title="Admin Panel" subtitle="Manage patients, doctor applications, working doctors and appointments" />
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {stats.map(([l, n, t]) => (

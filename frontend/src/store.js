@@ -111,6 +111,63 @@ export const isTaken = (doctorId, date, slot, ignoreId) => {
   const [s] = range(slot)
   return clinic().some((a) => a.id !== ignoreId && a.doctorId === doctorId && a.date === date && a.slotStart === s && a.status !== 'Cancelled')
 }
+
+export const hasActiveAppointmentWithDoctor = (patientEmail, doctorId, ignoreId = null) => {
+  return clinic().some((a) =>
+    a.patientEmail === patientEmail &&
+    String(a.doctorId) === String(doctorId) &&
+    (a.status === 'Pending' || a.status === 'Confirmed') &&
+    (ignoreId === null || String(a.id) !== String(ignoreId))
+  )
+}
+
+export const hasAppointmentWithin90Minutes = (patientEmail, date, slotStart, ignoreId = null) => {
+  const [h, m] = slotStart.split(':').map(Number)
+  const newSlotMinutes = h * 60 + m
+
+  return clinic().some((a) => {
+    if (a.patientEmail !== patientEmail) return false
+    if (ignoreId !== null && String(a.id) === String(ignoreId)) return false
+    if (a.status !== 'Pending' && a.status !== 'Confirmed') return false
+
+    if (a.date !== date) return false
+
+    const [ah, am] = a.slotStart.split(':').map(Number)
+    const existingSlotMinutes = ah * 60 + am
+    const diff = Math.abs(newSlotMinutes - existingSlotMinutes)
+
+    return diff < 90
+  })
+}
+
+export const getConflictingAppointment = (patientEmail, doctorId, date, slotStart, ignoreId = null) => {
+  const [h, m] = slotStart.split(':').map(Number)
+  const newSlotMinutes = h * 60 + m
+
+  const allAppointments = clinic()
+
+  for (const a of allAppointments) {
+    if (a.patientEmail !== patientEmail) continue
+    if (ignoreId !== null && String(a.id) === String(ignoreId)) continue
+    if (a.status !== 'Pending' && a.status !== 'Confirmed') continue
+
+    if (String(a.doctorId) === String(doctorId)) {
+      return { type: 'same_doctor', appointment: a }
+    }
+
+    if (a.date === date) {
+      const [ah, am] = a.slotStart.split(':').map(Number)
+      const existingSlotMinutes = ah * 60 + am
+      const diff = Math.abs(newSlotMinutes - existingSlotMinutes)
+
+      if (diff < 90) {
+        return { type: 'within_90min', appointment: a }
+      }
+    }
+  }
+
+  return null
+}
 export function bookClinic(id, doctor, patient, date, slot, reason = 'Booked online') {
   const [slotStart, slotEnd] = range(slot)
   saveClinic([{ id, doctorId: doctor.id, patientName: patient.name, patientEmail: patient.email, patientPhone: patient.phone || '', date, slotStart, slotEnd, status: 'Pending', reason }, ...clinic()])

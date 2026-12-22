@@ -296,8 +296,8 @@ function DoctorProfile() {
   return (
     <div className="flex min-h-screen bg-gray-50">
       <Sidebar userRole="doctor" />
-      
-      <main className="flex-1 p-6 pt-20 lg:pt-6 lg:p-8 mc-page-wrapper">
+
+      <main className="flex-1 ml-64 p-6 pt-20 lg:pt-6 lg:p-8 mc-page-wrapper">
         <PageHeader 
           title="My Profile"
           subtitle="View and manage your doctor profile"

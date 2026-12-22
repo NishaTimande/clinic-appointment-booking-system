@@ -120,6 +120,70 @@ export const activeBooking = (email, ignoreId) => clinic()
   .sort((a, b) => startMs(a) - startMs(b))[0]
 export const bookableAfter = (a) => new Date(startMs(a) + WINDOW_MS)
 
+// Convert time string "HH:MM" to minutes from midnight
+// Accepts "09:30", "9:30 AM", "09:30 - 10:00" formats
+// Returns null for missing or invalid input
+const timeToMinutes = (timeStr) => {
+  if (!timeStr || typeof timeStr !== 'string') return null
+  // Handle "HH:MM - HH:MM" format (take first part)
+  const timePart = timeStr.split(' - ')[0].trim()
+  if (!timePart) return null
+  const [h, m] = timePart.split(':').map(Number)
+  if (isNaN(h) || isNaN(m)) return null
+  return h * 60 + m
+}
+
+// Check if a slot is bookable for a patient (gap of at least 90 minutes from other active appointments)
+export const isSlotBookable = (patientEmail, doctorId, date, slotStart, ignoreAppointmentId = null) => {
+  const slotMinutes = timeToMinutes(slotStart)
+  if (slotMinutes === null) return false
+
+  return !clinic().some((a) => {
+    // Skip the appointment being rescheduled
+    if (ignoreAppointmentId !== null && String(a.id) === String(ignoreAppointmentId)) return false
+
+    // Only check active appointments
+    if (a.patientEmail !== patientEmail) return false
+    if (a.status !== 'Pending' && a.status !== 'Confirmed') return false
+
+    // Check 90-minute gap rule for same-day appointments (applies to all doctors)
+    if (a.date === date) {
+      const existingMinutes = timeToMinutes(a.slotStart)
+      if (existingMinutes === null) return false
+      const diff = Math.abs(slotMinutes - existingMinutes)
+      // Allow exactly 90 minutes (diff < 90 means blocked, diff >= 90 means allowed)
+      if (diff < 90) {
+        return true
+      }
+    }
+
+    return false
+  })
+}
+
+// Get the conflicting appointment if any
+export const getConflictingAppointment = (patientEmail, doctorId, date, slotStart, ignoreAppointmentId = null) => {
+  const slotMinutes = timeToMinutes(slotStart)
+  if (slotMinutes === null) return null
+
+  for (const a of clinic()) {
+    if (ignoreAppointmentId !== null && String(a.id) === String(ignoreAppointmentId)) continue
+    if (a.patientEmail !== patientEmail) continue
+    if (a.status !== 'Pending' && a.status !== 'Confirmed') continue
+
+    if (a.date === date) {
+      const existingMinutes = timeToMinutes(a.slotStart)
+      if (existingMinutes === null) continue
+      const diff = Math.abs(slotMinutes - existingMinutes)
+      if (diff < 90) {
+        return { type: 'within_90min', appointment: a }
+      }
+    }
+  }
+
+  return null
+}
+
 export function bookClinic(id, doctor, patient, date, slot, reason = 'Booked online') {
   const [slotStart, slotEnd] = range(slot)
   saveClinic([{ id, doctorId: doctor.id, patientName: patient.name, patientEmail: patient.email, patientPhone: patient.phone || '', date, slotStart, slotEnd, status: 'Pending', reason }, ...clinic()])

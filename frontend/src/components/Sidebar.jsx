@@ -95,8 +95,7 @@ function Sidebar() {
           fixed top-0 left-0 h-full w-64 bg-white shadow-xl z-40
           transform transition-transform duration-300 ease-in-out
           ${isOpen ? 'translate-x-0' : '-translate-x-full'}
-          lg:translate-x-0 lg:static lg:h-auto lg:min-h-screen lg:shadow-none
-          lg:top-0
+          lg:translate-x-0 lg:fixed lg:h-screen lg:shadow-xl
         `}
       >
         <div className="flex flex-col h-full">
