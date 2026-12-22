@@ -1,9 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
-import './index.css'
+import './styles/index.css'
 import App from './App.jsx'
-import { ToastProvider } from './components/ToastProvider'
+import { ToastProvider } from './shared/components/ToastProvider'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

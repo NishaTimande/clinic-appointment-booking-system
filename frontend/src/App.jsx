@@ -1,48 +1,26 @@
 import { useState, useEffect } from 'react'
-import { BrowserRouter, Routes, Route, NavLink, Link, Navigate, Outlet } from 'react-router-dom'
-import { UserProvider, useUser } from './contexts/UserContext'
-import { useToast } from './components/ToastProvider'
-import { AuthPage, DoctorsPage, AppointmentsPage, ReviewsPage } from './Pages'
-import { Home, About, BookHospital, Contact } from './site/Site'
-import DoctorDashboard from './pages/doctor/Dashboard'
-import Availability from './pages/doctor/Availability'
-import DoctorProfile from './pages/doctor/Profile'
-import AdminDashboard from './pages/admin/Dashboard'
-import ProfileRequests from './pages/admin/ProfileRequests'
-import Approvals from './pages/admin/Approvals'
-import AdminPanel from './pages/admin/AdminPanel'
-import AdminLogin from './pages/admin/AdminLogin'
-import AdminErrorBoundary from './components/AdminErrorBoundary'
-import { isTaken, bookClinic, updateClinic, getClinicAppointments } from './store'
-import './App.css'
-
-const HOME = { patient: '/doctors', doctor: '/doctor/dashboard', admin: '/admin/dashboard' }
-
-function Layout({ appts, book, reschedule, cancel }) {
-  const { user, login, logout } = useUser()
-  return (
-    <div className="mc-app">
-      <header className="ms-nav">
-        <Link to="/" className="logo">MediCare+</Link>
-        <nav>
-          <NavLink to="/" end>Home</NavLink>
-          <NavLink to="/about">About</NavLink>
-          {!user && <NavLink to="/book-hospital">For Doctors</NavLink>}
-          <NavLink to="/contact">Contact us</NavLink>
-          <NavLink to="/doctors">Find Doctors</NavLink>
-          {user?.role === 'patient' && <NavLink to="/patient/appointments">My Appointments</NavLink>}
-          {user && user.role !== 'patient' && <NavLink to={HOME[user.role]}>Dashboard</NavLink>}
-          {user ? <button className="btn btn-outline" onClick={logout}>Logout ({user.name})</button> : <><NavLink to="/login">Login</NavLink><NavLink to="/register">Sign up</NavLink></>}
-        </nav>
-      </header>
-      <main className="ms-main">
-        <Outlet context={{ login, user, appts, book, reschedule, cancel }} />
-      </main>
-      <footer className="ms-foot">© 2026 MediCare+ · Weintern Team 5 · <Link to="/admin/login">Admin login</Link></footer>
-    </div>
-  )
-}
-
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { UserProvider, useUser } from './shared/context/UserContext'
+import { useToast } from './shared/components/ToastProvider'
+import { AuthPage } from './auth/AuthPage'
+import { DoctorsPage } from './patient/pages/DoctorsPage'
+import { AppointmentsPage } from './patient/pages/AppointmentsPage'
+import { ReviewsPage } from './patient/pages/ReviewsPage'
+import SiteLayout from './website/SiteLayout'
+import { Home } from './website/Home'
+import { About } from './website/About'
+import { BookHospital } from './website/BookHospital'
+import { Contact } from './website/Contact'
+import DoctorDashboard from './doctor/pages/Dashboard'
+import Availability from './doctor/pages/Availability'
+import DoctorProfile from './doctor/pages/Profile'
+import AdminDashboard from './admin/pages/ClassicOverview'
+import ProfileRequests from './admin/pages/ProfileRequests'
+import AdminPanel from './admin/pages/AdminPanel'
+import AdminLogin from './admin/pages/AdminLogin'
+import AdminErrorBoundary from './admin/components/AdminErrorBoundary'
+import { activeBooking, bookableAfter, isTaken, bookClinic, updateClinic, getClinicAppointments } from './services/store'
+import './styles/app.css'
 
 function Routed() {
   const { user, login } = useUser()
@@ -62,6 +40,11 @@ function Routed() {
   const allAppointments = getClinicAppointments()
 
   const book = (doc, date, slot, reason) => {
+    const act = activeBooking(user.email)
+    if (act) {
+      showToast(`You already have an appointment on ${act.date} at ${act.slotStart}. You can book again after ${bookableAfter(act).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}, or cancel it first.`, 'error')
+      return 'limit'
+    }
     if (isTaken(doc.id, date, slot)) {
       showToast('That slot is already booked. Please pick another time.', 'error')
       return 'taken'
@@ -91,7 +74,7 @@ function Routed() {
 
   return (
     <Routes>
-      <Route element={<Layout appts={appts} book={book} reschedule={reschedule} cancel={cancel} />}>
+      <Route element={<SiteLayout appts={appts} book={book} reschedule={reschedule} cancel={cancel} />}>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/book-hospital" element={user ? <Navigate to="/doctors" /> : <BookHospital />} />
@@ -108,7 +91,6 @@ function Routed() {
       <Route path="/admin/login" element={<AdminLogin />} />
       <Route path="/admin/dashboard" element={<AdminPanel />} />
       <Route path="/admin/overview" element={<AdminDashboard />} />
-      <Route path="/admin/approvals" element={<Approvals />} />
       <Route path="/admin/profile-requests" element={
         <AdminErrorBoundary>
           {user && user.role === 'admin' ? <ProfileRequests /> : <Navigate to="/admin/login" />}
