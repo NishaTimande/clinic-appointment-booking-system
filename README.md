@@ -1,46 +1,41 @@
 # MediCare+ | Clinic Appointment Booking System
 
-A web app where patients book doctor appointments, doctors manage their schedule, and an admin manages the clinic.
+A full-stack **MERN (MongoDB, Express.js, React, Node.js)** web application where patients search doctors and book conflict-free appointments, doctors manage their profiles and weekly schedules, and admins oversee approvals and clinic operations.
 
-This version is the **React + Vite frontend**. Data is stored in the browser (localStorage). A backend is not connected yet.
+## Tech Stack
 
-## Features
+- **Frontend:** React, Vite, Tailwind CSS, React Router, Recharts, Lucide Icons (deployed on **Vercel**)
+- **Backend:** Node.js, Express.js, JWT Authentication (deployed on **Render**)
+- **Database:** MongoDB Atlas (with Mongoose & unique slot indexing to prevent double bookings)
 
-**Patient**
-- Sign up and log in
-- Search doctors by name or specialization
-- Book, reschedule and cancel appointments
-- Review a doctor after a completed visit
+## Project Structure
 
-**Doctor**
-- Apply to join (needs admin approval)
-- View the daily schedule and confirm, complete or cancel appointments
-- Set weekly availability
-- Request profile changes (needs admin approval)
-
-**Admin**
-- Approve or reject doctor applications and profile changes
-- View patients, doctors and appointments
-- Dashboard with charts
-- Reset the demo data
-
-## Run locally
-
-```bash
-git clone https://github.com/rahullengare/clinic-appointment-booking-system.git
-cd clinic-appointment-booking-system/frontend
-npm install
-npm run dev
-```
-
-Open http://localhost:5173
-
-## Demo accounts
-
-| Role    | Email               | Password   | Login page     |
-|---------|---------------------|------------|----------------|
-| Patient | patient@medicare.in | patient123 | `/login`       |
-| Doctor  | doctor@medicare.in  | doctor123  | `/login`       |
-| Admin   | admin@medicare.in   | admin123   | `/admin/login` |
-
-These are sample accounts for the demo only.
+```text
+clinic-appointment-booking-system/
+├── backend/                  # Express.js & MongoDB REST API
+│   ├── routes/
+│   │   ├── admin.js          # Admin stats, doctor & hospital approval routes
+│   │   ├── auth.js           # Role-based registration & login endpoints
+│   │   ├── doctor.js         # Doctor profile & availability schedule routes
+│   │   └── patient.js        # Doctor search, slot booking, cancel & reviews
+│   ├── auth.js               # JWT verification & role-guard middleware
+│   ├── models.js             # Mongoose schemas (User, Doctor, Appointment, Review)
+│   ├── server.js             # Express app entry point & MongoDB connection
+│   ├── .env.example          # Environment variable template
+│   └── package.json
+└── frontend/                 # React + Vite Client Application
+    ├── public/
+    ├── src/
+    │   ├── admin/            # Admin dashboard, approvals & profile requests
+    │   ├── auth/             # Unified login & registration pages
+    │   ├── doctor/           # Doctor dashboard, schedule & availability setup
+    │   ├── patient/          # Doctor discovery, slot booking & appointment history
+    │   ├── services/         # API client, state store & mock/seed helpers
+    │   ├── shared/           # Reusable UI components, context & constants
+    │   ├── styles/           # Global & scoped application stylesheets
+    │   ├── website/          # Public pages (Home, About, Book our Hospital, Contact)
+    │   ├── App.jsx           # Role-based routing configuration
+    │   └── main.jsx
+    ├── .env.example          # Frontend environment template (VITE_API_URL)
+    ├── vercel.json           # SPA rewrite rules for Vercel deployment
+    └── package.json
